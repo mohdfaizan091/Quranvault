@@ -8,5 +8,6 @@ const readingLogSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 readingLogSchema.index({ userId: 1, date: -1 });
+readingLogSchema.index({ userId: 1, surah: 1, date: 1 }, { unique: true });
 
 export default mongoose.model('ReadingLog', readingLogSchema);

@@ -7,11 +7,11 @@ const verseSchema = new mongoose.Schema({
   surahNameArabic: { type: String },
   ayat: { type: Number, required: true },
   translation: { type: String, required: true },
-  aiContext: {
+  aiContext: { type: {
     literal: String,
     historical: String,
     modernRelevance: String
-  },
+  }, default: null },
   personalLesson: { type: String, default: '' },
   tags: [{ type: String }],
   isDeleted: { type: Boolean, default: false }
@@ -19,5 +19,6 @@ const verseSchema = new mongoose.Schema({
 
 verseSchema.index({ userId: 1, createdAt: -1 });
 verseSchema.index({ userId: 1, tags: 1 });
+verseSchema.index({ userId: 1, surah: 1, ayat: 1 }, { unique: true, partialFilterExpression: { isDeleted: false } });
 
 export default mongoose.model('Verse', verseSchema);

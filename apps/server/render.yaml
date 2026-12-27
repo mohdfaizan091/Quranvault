@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: quranvault-api
+    env: node
+    buildCommand: npm ci
+    startCommand: npm run start
+    rootDir: apps/server
+    healthCheckPath: /health
