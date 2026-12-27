@@ -1,5 +1,4 @@
-import dotenv from "dotenv";
-dotenv.config();
+import 'dotenv/config';
 import express from "express";
 import helmet from "helmet";
 import cors from "cors";
@@ -8,6 +7,8 @@ import { clerkMiddleware } from '@clerk/express';
 import connectDB from "./config/database.js";
 import errorHandler from "./middleware/errorHandler.js";
 import logger from "./config/logger.js";
+import env from './config/env.js';
+import mongoose from 'mongoose';
 import verseRoutes from "./routes/verse.routes.js";
 import readingLogRoutes from "./routes/readingLog.routes.js";
 
@@ -18,7 +19,7 @@ connectDB();
 
 app.set('trust proxy', 1);
 app.use(helmet());
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:3000').split(',').map((value) => value.trim());
+const allowedOrigins = env.CLIENT_URL.split(',').map((value) => value.trim());
 app.use(cors({
     origin: (origin, callback) => !origin || allowedOrigins.includes(origin) ? callback(null, true) : callback(new Error('Origin not allowed')),
     credentials: true,
@@ -31,6 +32,10 @@ app.use(clerkMiddleware({ authorizedParties: allowedOrigins }));
 app.get('/health', (req, res) => {
     res.json({ status: 'ok', service: 'quranvault-api' });
 });
+app.get('/ready', (req, res) => {
+  const ready = mongoose.connection.readyState === 1;
+  res.status(ready ? 200 : 503).json({ status: ready ? 'ready' : 'not_ready' });
+});
 
 // Routes
 app.use('/api/v1/verses', verseRoutes);
@@ -41,7 +46,7 @@ app.use('/api/v1', (req, res) => res.status(404).json({ success: false, error: {
 // Error handler — always last
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 5000;
+const PORT = env.PORT;
 app.listen(PORT, () => {
   logger.info(`Server running on port ${PORT}`);
 });
