@@ -19,15 +19,26 @@ export const findVerses = async (userId, options = {}) => {
 export const findVerseById = (userId, id) =>
   Verse.findOne({ _id: id, userId, isDeleted: false });
 
-export const updateVerseById = (userId, id, data) => {
+export const updateVerseById = async (userId, id, data) => {
   const update = {};
   if (typeof data.personalLesson === 'string') update.personalLesson = data.personalLesson;
   if (Array.isArray(data.tags)) update.tags = normalizeTags(data.tags);
+  if (Object.hasOwn(update, 'personalLesson')) {
+    const current = await Verse.findOne({ _id: id, userId, isDeleted: false }).select('personalLesson');
+    if (!current) return null;
+    if (current.personalLesson !== update.personalLesson) update.$push = { lessonHistory: { value: current.personalLesson, changedAt: new Date() } };
+  }
   return Verse.findOneAndUpdate({ _id: id, userId, isDeleted: false }, update, { new: true });
 };
 
 export const softDeleteVerse = (userId, id) =>
-  Verse.findOneAndUpdate({ _id: id, userId, isDeleted: false }, { isDeleted: true });
+  Verse.findOneAndUpdate({ _id: id, userId, isDeleted: false }, { isDeleted: true, deletedAt: new Date() }, { new: true });
+
+export const restoreVerse = (userId, id) =>
+  Verse.findOneAndUpdate({ _id: id, userId, isDeleted: true }, { isDeleted: false, deletedAt: null }, { new: true });
+
+export const purgeDeletedVerses = (before = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)) =>
+  Verse.deleteMany({ isDeleted: true, deletedAt: { $lt: before } });
 
 export const findRelatedVerses = async (userId, id) => {
   const verse = await findVerseById(userId, id);

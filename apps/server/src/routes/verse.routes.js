@@ -7,7 +7,7 @@ import {
   getVerses,
   getVerseById,
   updateVerse,
-  deleteVerse, searchByTag, getRelatedVerses
+  deleteVerse, restoreVerse, searchByTag, getRelatedVerses
 } from '../controllers/verse.controller.js';
 
 const router = express.Router();
@@ -21,5 +21,6 @@ router.get('/:id', getVerseById);
 router.get('/:id/related', getRelatedVerses);
 router.put('/:id', validate(updateVerseSchema), updateVerse);
 router.delete('/:id', deleteVerse);
+router.post('/:id/restore', restoreVerse);
 
 export default router;
