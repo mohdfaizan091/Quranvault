@@ -1,9 +1,4 @@
-import { SignIn } from "@clerk/nextjs";
+"use client";
+import Link from 'next/link'; import VerseCard from '../components/VerseCard'; import { useApi } from '../components/ApiView'; import type { Verse } from '../lib/api';
 
-export default function Home() {
-  return (
-    <div className="flex justify-center items-center min-h-screen">
-      <SignIn />
-    </div>
-  );
-}
+export default function Home() { const { data: verses } = useApi<{ items: Verse[]; meta: { total: number } }>('/verses?limit=5'); const { data: progress } = useApi<{ streak: number; totalDays: number }>('/reading-logs/progress'); return <><header className="page-head"><div><p className="eyebrow">Assalamu alaikum</p><h1>Build a Quran you can return to.</h1><p className="muted">Save what moves you, in your own words.</p></div><Link className="button" href="/add">+ Save a verse</Link></header><section className="stats"><div><strong>{progress?.streak ?? '—'}</strong><span>day streak</span></div><div><strong>{progress?.totalDays ?? '—'}</strong><span>reading days</span></div><div><strong>{verses?.meta.total ?? '—'}</strong><span>saved verses</span></div></section><section><div className="section-title"><h2>Recent reflections</h2><Link href="/journal">View journal →</Link></div><div className="card-grid">{verses?.items.map((verse) => <VerseCard key={verse._id} verse={verse} />) || <p className="empty">Your saved verses will live here.</p>}</div></section></>; }

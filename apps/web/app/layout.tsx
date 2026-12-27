@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
+import AppShell from '../components/AppShell';
 
 export const metadata: Metadata = {
   title: "QuranVault",
@@ -15,7 +16,7 @@ export default function RootLayout({
   return (
     <ClerkProvider>
       <html lang="en">
-        <body>{children}</body>
+        <body><AppShell>{children}</AppShell></body>
       </html>
     </ClerkProvider>
   );

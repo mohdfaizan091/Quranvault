@@ -1,0 +1,3 @@
+"use client";
+import { useApi } from '../../components/ApiView'; import type { Verse } from '../../lib/api'; import Link from 'next/link';
+export default function Themes() { const { data } = useApi<{ items: Verse[] }>('/verses?limit=100'); const themes = (data?.items || []).flatMap((v) => v.tags).reduce<Record<string, number>>((a, tag) => ({ ...a, [tag]: (a[tag] || 0) + 1 }), {}); return <><header className="page-head"><div><p className="eyebrow">Theme explorer</p><h1>Find your threads.</h1></div></header><div className="theme-grid">{Object.entries(themes).map(([tag, count]) => <Link href={`/journal?tag=${tag}`} key={tag}><strong>#{tag}</strong><span>{count} verses</span></Link>)}</div></>; }
