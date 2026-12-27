@@ -15,6 +15,14 @@ Executed successfully:
 
 ## Critical
 
+### C-00 — A Clerk secret was committed in the tracked environment template
+
+**Files:** `apps/server/.env.example`, Git history
+
+The tracked template contained a live-format Clerk secret value. Treat it as compromised: rotating the key is mandatory, and removing it from the current file is not sufficient because it remains in Git history.
+
+**Fix:** Rotate/revoke the exposed Clerk key immediately, rewrite repository history with an approved secret-removal process before publishing further, force-push the cleaned history, and add secret scanning in CI.
+
 ### C-01 — Translation provenance and attribution are absent
 
 **Files:** `apps/server/src/models/verse.model.js`, `apps/server/src/services/quran.provider.js`, `apps/web/components/VerseCard.tsx`
