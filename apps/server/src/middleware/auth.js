@@ -1,19 +1,10 @@
-import { clerkClient } from '@clerk/clerk-sdk-node';
-
-const protect = async (req, res, next) => {
-  try {
-    const token = req.headers.authorization?.split(' ')[1];
-    
-    if (!token) {
-      return res.status(401).json({ success: false, message: 'Unauthorized' });
-    }
-
-    const payload = await clerkClient.verifyToken(token);
-    req.userId = payload.sub;
-    next();
-  } catch (error) {
-    return res.status(401).json({ success: false, message: 'Invalid token' });
+const protect = (req, res, next) => {
+  const auth = req.auth?.();
+  if (!auth?.isAuthenticated || !auth.userId) {
+    return res.status(401).json({ success: false, error: { code: 'UNAUTHORIZED', message: 'A valid session is required' } });
   }
+  req.userId = auth.userId;
+  return next();
 };
 
 export default protect;
