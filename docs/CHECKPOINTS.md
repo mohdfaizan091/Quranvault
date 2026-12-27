@@ -8,4 +8,4 @@
 
 **Devil's advocate:** “Client-side speech filtering mein 100 verses ka limit kyun?”  Personal single-user scope mein responsive aur simple hai, but large journals ke liye dedicated paginated server-side topic-outline endpoint next improvement hoga.
 
-**Verification:** Initial `npm install` Windows EPERM workspace-symlink restriction ki wajah se fail hua (koi dependency needed nahi thi). Uske baad `npm run lint`, `npm run check-types`, `npm run test --workspace=server` (2/2 pass), aur `npm run build` (9 routes compiled) green rahe.
+**Verification:** Initial `npm install` Windows EPERM workspace-symlink restriction ki wajah se fail hua (koi dependency needed nahi thi). Uske baad `npm run lint`, `npm run check-types`, `npm run test --workspace=server` (3/3 pass), aur `npm run build` (9 routes compiled) green rahe.
