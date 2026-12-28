@@ -1,5 +1,7 @@
 # Production audit — 2026-12-27
 
+> **v2 scope update:** This audit originally covered the Verse Journal production-upgrade brief. QuranVault v2 supersedes that brief: the current implementation is therefore also missing the central v2 product model (Section, Entry, Source, Bookmark), a public Quran reader, free-form capture, and all v2 navigation/routes. The existing Verse model remains a migration source, not the future product centre.
+
 ## Scope and evidence
 
 This is a read-only code audit of the committed repository state before the production-upgrade implementation phase. I inspected the server, web application, shared package, CI, deployment configuration, tracked environment templates, and repository metadata.
@@ -165,4 +167,30 @@ CI lacks npm audit, dependency update automation, CodeQL, secret scanning, cache
 
 ## Audit conclusion
 
-The repository is a working prototype with a sound initial data boundary, not yet a production-grade private study application. The recommended implementation order is: security/operability foundation; data/provenance and API contract; integration-test coverage; Review mode/Search/Collections; then frontend polish, exports, PWA and optional privacy/reminder features.
+The repository is a working prototype with a sound initial data boundary, not yet a production-grade private study application. The recommended implementation order is: security/operability foundation; v2 data model and migration; public reader; app shell; notebook/capture; search/reuse; retention; then trust and deployment polish.
+
+## v2 pivot findings
+
+### Critical — The existing UI has no public/private product boundary
+
+**Files:** `apps/web/app/layout.tsx`, `apps/web/app/page.tsx`, `apps/web/components/AppShell.tsx`
+
+The public root route renders an authenticated dashboard shell, and the sidebar replaces the required top-right login/header pattern. There are no Quran public routes or landing page. This must be replaced in Phase 3 rather than incrementally patched.
+
+### Critical — Existing domain model cannot represent the v2 product
+
+**Files:** `apps/server/src/models/verse.model.js`, `apps/server/src/models/readingLog.model.js`
+
+Only Verse and ReadingLog collections exist. There is no flexible free-form Entry, nestable Section, Source, bookmark/highlight, user setting, or feature-flag model. Treat Verse as legacy data and write an idempotent migration in Phase 2; do not overload it further.
+
+### High — Quran reader source is not yet licensed or selected
+
+**Files:** `apps/server/src/services/quran.provider.js`, `docs/CONTENT_SOURCES.md`
+
+The existing provider only fetches a single English translation ayah. It does not supply Uthmani Arabic, language selection, surah metadata, or a documented redistribution licence. Per v2 constraints, no complete Quran dataset may be bundled or cached until the provider licence is verified and recorded.
+
+### High — The interface is prototype-level rather than a v2 notebook
+
+**Files:** `apps/web/app/*`, `apps/web/components/*`
+
+Pages are minimal single-line components; most lack loading, error, empty, accessibility, responsive/mobile, editor, autosave, theme, and public metadata behaviours. The old Verse Journal UI should be replaced in the v2 shell phase, not expanded feature by feature.
