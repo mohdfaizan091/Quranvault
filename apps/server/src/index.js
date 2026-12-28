@@ -11,6 +11,7 @@ import env from './config/env.js';
 import mongoose from 'mongoose';
 import verseRoutes from "./routes/verse.routes.js";
 import readingLogRoutes from "./routes/readingLog.routes.js";
+import { requestContext } from './middleware/requestContext.js';
 
 
 const app = express();
@@ -19,6 +20,7 @@ connectDB();
 
 app.set('trust proxy', 1);
 app.use(helmet());
+app.use(requestContext);
 const allowedOrigins = env.CLIENT_URL.split(',').map((value) => value.trim());
 app.use(cors({
     origin: (origin, callback) => !origin || allowedOrigins.includes(origin) ? callback(null, true) : callback(new Error('Origin not allowed')),
@@ -42,6 +44,7 @@ app.use('/api/v1/verses', verseRoutes);
 app.use('/api/v1/reading-logs', readingLogRoutes);
 
 app.use('/api/v1', (req, res) => res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'API route not found' } }));
+app.use((req, res) => res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Route not found' } }));
 
 // Error handler — always last
 app.use(errorHandler);

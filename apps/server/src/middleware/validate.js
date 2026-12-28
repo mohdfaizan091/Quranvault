@@ -1,13 +1,12 @@
-const validate = (schema) => (req, res, next) => {
-    const result = schema.safeParse(req.body);
+const validate = (schema, target = 'body') => (req, res, next) => {
+    const result = schema.safeParse(req[target]);
     if (!result.success) {
       return res.status(400).json({
         success: false,
-        message: 'Validation failed',
-        errors: result.error.flatten().fieldErrors
+        error: { code: 'VALIDATION_ERROR', message: 'Validation failed', details: result.error.flatten().fieldErrors }
       });
     }
-    req.body = result.data;
+    req[target] = result.data;
     next();
   };
   
