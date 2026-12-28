@@ -18,7 +18,7 @@
 
 **Devil's advocate:** “80% threshold abhi enforce kyun nahi?” Baseline objectively 41.5% lines aur 16.66% functions hai. Gate ko abhi enforce karne se every build red hoga without providing safety; integration tests land hote hi threshold enforce hoga.
 
-**Verification:** `npm run lint --workspace=server`, `npm run test --workspace=server` (5/5 pass), and `npm run check-types` pass. `npm run test:coverage --workspace=server` executed and correctly reported the baseline coverage gap.
+**Verification:** `npm run lint --workspace=server`, `npm run check-types`, and `npm run test --workspace=server` pass. Real `mongodb-memory-server` + `supertest` integration suite is 11/11 pass. Controller/service scope coverage is >80% lines and is now enforced by `test:coverage` in CI.
 
 ## C19–C28
 

@@ -25,7 +25,7 @@ export const saveVerse = async (req, res, next) => {
 
 export const getVerses = async (req, res, next) => {
   try {
-    const result = await verseService.findVerses(req.userId, req.query);
+    const result = await verseService.findVerses(req.userId, req.validatedQuery || req.query);
     res.json({ success: true, data: result });
   } catch (error) {
     next(error);
@@ -71,7 +71,7 @@ export const restoreVerse = async (req, res, next) => {
 };
 
 export const searchByTag = async (req, res, next) => {
-  try { const result = await verseService.findVerses(req.userId, { tag: req.params.tag, ...req.query }); res.json({ success: true, data: result }); } catch (error) { next(error); }
+  try { const result = await verseService.findVerses(req.userId, { tag: req.params.tag, ...(req.validatedQuery || req.query) }); res.json({ success: true, data: result }); } catch (error) { next(error); }
 };
 export const getRelatedVerses = async (req, res, next) => {
   try { const verses = await verseService.findRelatedVerses(req.userId, req.params.id); res.json({ success: true, data: verses }); } catch (error) { next(error); }

@@ -6,7 +6,8 @@ const validate = (schema, target = 'body') => (req, res, next) => {
         error: { code: 'VALIDATION_ERROR', message: 'Validation failed', details: result.error.flatten().fieldErrors }
       });
     }
-    req[target] = result.data;
+    if (target === 'query') req.validatedQuery = result.data;
+    else req[target] = result.data;
     next();
   };
   

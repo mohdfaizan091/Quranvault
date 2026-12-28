@@ -6,7 +6,7 @@
     "dev": "nodemon src/index.js",
     "start": "node src/index.js",
     "test": "node --test",
-    "test:coverage": "c8 --all --reporter=text --reporter=json node --test",
+    "test:coverage": "c8 --all --include=src/services/** --include=src/controllers/** --reporter=text --reporter=json --check-coverage --lines 80 node --test",
     "lint": "node --check src/index.js",
     "check-types": "node --check src/index.js"
   },
